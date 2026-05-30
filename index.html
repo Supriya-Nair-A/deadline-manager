@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B.Tech Assignment Deadline Manager</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --critical: #ff4d4d;
+            --warning: #ffb300;
+            --safe: #2ec4b6;
+            --overdue: #7f8c8d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-main);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 { margin-bottom: 5px; color: #2c3e50; }
+        p.subtitle { color: #7f8c8d; margin-top: 0; }
+
+        /* Form Configuration */
+        .form-box {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 180px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            height: 41px;
+            transition: background 0.2s;
+        }
+
+        button:hover { background-color: #2980b9; }
+
+        /* Grid Task Cards */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .task-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 6px solid var(--overdue);
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .task-card:hover { transform: translateY(-3px); }
+        
+        /* Dynamic Status Borders */
+        .task-card.critical { border-left-color: var(--critical); }
+        .task-card.warning { border-left-color: var(--warning); }
+        .task-card.safe { border-left-color: var(--safe); }
+        .task-card.overdue { border-left-color: var(--overdue); opacity: 0.7; }
+
+        .task-card h3 { margin: 0 0 10px 0; font-size: 1.2rem; color: #2c3e50; }
+        .task-card p { margin: 5px 0; font-size: 0.9rem; color: #555; }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: white;
+            text-transform: uppercase;
+            margin-top: 10px;
+        }
+        .critical .badge { background-color: var(--critical); }
+        .warning .badge { background-color: var(--warning); color: #333; }
+        .safe .badge { background-color: var(--safe); }
+        .overdue .badge { background-color: var(--overdue); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Academic Deadline Engine</h1>
+        <p class="subtitle">Decoupled Architecture • Full-Stack Python Pipeline</p>
+    </header>
+
+    <div class="form-box">
+        <div class="form-group">
+            <label for="title">Assignment Title</label>
+            <input type="text" id="title" placeholder="e.g., Mini Project Submission" required>
+        </div>
+        <div class="form-group">
+            <label for="subject">Subject / Code</label>
+            <input type="text" id="subject" placeholder="e.g., Database Systems" required>
+        </div>
+        <div class="form-group">
+            <label for="deadline">Target Deadline</label>
+            <input type="datetime-local" id="deadline" required>
+        </div>
+        <button onclick="addAssignment()">Add Task</button>
+    </div>
+
+    <div class="dashboard-grid" id="dashboard-container"></div>
+</div>
+
+<script>
+    // Configuration variable: swap with your Render public endpoint string during deployment
+    const API_BASE_URL = 'http://127.0.0.1:5000';
+
+    // ASYNCHRONOUS ENGINE: FETCH & RENDER CARDS
+    function loadDashboard() {
+        fetch(`${API_BASE_URL}/get_assignments`)
+        .then(response => response.json())
+        .then(tasks => {
+            const container = document.getElementById('dashboard-container');
+            container.innerHTML = ""; // Flushes existing DOM nodes
+
+            if (tasks.length === 0) {
+                container.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: #95a5a6;">No upcoming deadlines scheduled. You're clear!</p>`;
+                return;
+            }
+
+            tasks.forEach(task => {
+                const card = document.createElement('div');
+                card.className = `task-card ${task.status.toLowerCase()}`;
+                
+                // Human-readable format handling for negative integer hours
+                const timeText = task.hours_left <= 0 ? 
+                    "Time Elasped" : `${task.hours_left} Hours Remaining`;
+
+                card.innerHTML = `
+                    <h3>${task.title}</h3>
+                    <p><strong>Course:</strong> ${task.subject}</p>
+                    <p><strong>Timeline:</strong> ${timeText}</p>
+                    <span class="badge">${task.status}</span>
+                `;
+                container.appendChild(card);
+            });
+        })
+        .catch(err => console.error("API Fetch Integration error:", err));
+    }
+
+    // ASYNCHRONOUS ENGINE: POST PAYLOAD TO BACKEND
+    function addAssignment() {
+        const title = document.getElementById('title').value;
+        const subject = document.getElementById('subject').value;
+        const deadline = document.getElementById('deadline').value;
+
+        if (!title || !subject || !deadline) {
+            alert("All entry fields are required before payload submission.");
+            return;
+        }
+
+        const payload = { title, subject, deadline };
+
+        fetch(`${API_BASE_URL}/add_assignment`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.status === "success") {
+                // Clear input form fields
+                document.getElementById('title').value = "";
+                document.getElementById('subject').value = "";
+                document.getElementById('deadline').value = "";
+                // Refresh operational view array
+                loadDashboard();
+            }
+        })
+        .catch(err => console.error("API Write Integration error:", err));
+    }
+
+    // Initialize application interface array execution layout on page mount
+    window.onload = loadDashboard;
+</script>
+
+</body>
+</html>

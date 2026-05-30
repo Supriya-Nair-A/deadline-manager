@@ -1,0 +1,30 @@
+[
+    {
+        "title": "OOPS Ass",
+        "subject": "OOPS",
+        "deadline": "2026-05-28T12:00",
+        "hours_left": -48.8,
+        "status": "OVERDUE"
+    },
+    {
+        "title": "DBMS Assign",
+        "subject": "DBMS",
+        "deadline": "2026-05-31T12:00",
+        "hours_left": 23.2,
+        "status": "CRITICAL"
+    },
+    {
+        "title": "OOSE Ass",
+        "subject": "OOSE",
+        "deadline": "2026-06-01T12:00",
+        "hours_left": 47.1,
+        "status": "WARNING"
+    },
+    {
+        "title": "Assignment 2",
+        "subject": "OS",
+        "deadline": "2026-06-16T12:00",
+        "hours_left": 407.2,
+        "status": "SAFE"
+    }
+]
